@@ -12,6 +12,7 @@ const GAMBAR_CADANGAN = "img/default.svg";
 const POTONG_IG_BAWAAN = 54;  // px bagian atas embed Instagram yang dipotong
 const LEBAR_FOTO_ISI = "480px";  // lebar bawaan foto yang diselipkan di sela paragraf
 const KODE_GOATCOUNTER = "osis13bdg";     // isi kode GoatCounter kamu, contoh "osis13bdg". Kosong = statistik mati
+const CUSDIS_APP_ID = "";  // isi App ID dari cusdis.com (Dashboard > Embed Code). Kosong = kolom komentar tidak tampil
 
 // ===== Fungsi bantu =====
 async function ambilData(url) {
@@ -63,7 +64,7 @@ function pasangStatistik() {
   document.head.appendChild(s);
 }
 
-// Ambil jumlah tayangan satu artikel (0 kalau belum ada data atau gagal diambil)
+// Ambil jumlah tayangan satu artikel (null kalau gagal diambil, supaya tidak salah tampil 0)
 // Mencoba dua bentuk alamat, dan mencatat penyebab gagal di console (F12) untuk pengecekan.
 // Hasil yang berhasil disimpan 10 menit di browser supaya membuka artikel berikutnya tidak lag.
 async function ambilViews(id) {
@@ -77,15 +78,15 @@ async function ambilViews(id) {
   const bentuk = [dasar + encodeURIComponent(path) + ".json", dasar + encodeURI(path) + ".json"];
   for (const url of bentuk) {
     try {
-      const r = await fetch(url, { signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
+      const r = await fetch(url, { signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
       if (!r.ok) { console.warn("[statistik] gagal", r.status, url); continue; }
       const d = await r.json();
       const n = parseInt(String(d.count).replace(/\D/g, ""), 10) || 0;
       try { sessionStorage.setItem(kunci, JSON.stringify({ t: Date.now(), n })); } catch (e) {}
       return n;
-    } catch (e) { console.warn("[statistik] error", e.message, url); }
+    } catch (e) { console.warn("[statistik] error", e.message, url); break; }  // jaringan gagal: bentuk alamat lain pasti gagal juga
   }
-  return 0;
+  return null;  // null = gagal mengambil (angkanya tidak ditampilkan), bukan 0
 }
 
 // Satu kartu artikel (dipakai di beranda, halaman Artikel, dan Artikel Terkait)
@@ -470,6 +471,11 @@ async function muatDetail() {
       ${video ? `<h3 class="bagian">Video</h3><div class="video-wadah">${video}</div>` : ""}
       ${galeri ? `<h3 class="bagian">Galeri Foto</h3><div class="galeri">${galeri}</div>` : ""}
       ${tagar ? `<div class="tagar-wadah">${tagar}</div>` : ""}
+      ${CUSDIS_APP_ID ? `<h3 class="bagian">Komentar</h3>
+        <p class="catatan-komentar">Komentar akan tampil setelah disetujui admin. Jaga sopan santun dan jangan menulis nomor HP atau data pribadi.</p>
+        <div id="cusdis_thread" data-host="https://cusdis.com" data-app-id="${esc(CUSDIS_APP_ID)}"
+          data-page-id="${esc(a.id)}" data-page-url="${esc(location.origin + location.pathname + "?id=" + encodeURIComponent(a.id))}"
+          data-page-title="${esc(a.judul)}" data-theme="dark"></div>` : ""}
       ${terkait.length ? `<h2 class="judul-terkait">Artikel Terkait</h2><div class="grid">${terkait.map(kartuArtikel).join("")}</div>` : ""}
       ${kembali}`;
 
@@ -478,6 +484,21 @@ async function muatDetail() {
       ${navHalaman(h)}${penutup}`;
 
     if (MODE_SETEL) pasangSetel(kotak);
+    muatKomentar();
+  };
+
+  // Kolom komentar (Cusdis): script dimuat sekali, lalu digambar ulang kalau halaman artikel berganti
+  const muatKomentar = () => {
+    const el = document.getElementById("cusdis_thread");
+    if (!el || !CUSDIS_APP_ID) return;
+    if (window.renderCusdis) { window.renderCusdis(el); return; }
+    if (document.getElementById("cusdis-js")) return;
+    const s = document.createElement("script");
+    s.id = "cusdis-js";
+    s.async = true;
+    s.defer = true;
+    s.src = "https://cusdis.com/js/cusdis.es.js";
+    document.body.appendChild(s);
   };
 
   // Pindah halaman tanpa memuat ulang web, jadi hitungan pengunjung (GoatCounter) tidak bertambah dua kali
@@ -528,19 +549,44 @@ async function muatDetail() {
   }
 }
 
-// ===== index.html: pindah "slide" Beranda / Profil / Pengurus =====
+// ===== index.html: pindah "slide" Beranda / Pengurus; Profil ikut di slide Beranda =====
+// Bagian #profil dipindahkan ke bawah isi Beranda, jadi klik "Profil" menggulir ke situ tanpa pindah slide
+function gabungProfil() {
+  const b = document.getElementById("beranda"), p = document.getElementById("profil");
+  if (!b || !p || b.contains(p)) return;
+  p.classList.remove("halaman", "aktif");
+  b.appendChild(p);
+}
+
 function bukaHalaman() {
   if (!document.querySelector(".halaman")) return;
   const hash = location.hash.replace("#", "") || "beranda";
-  if (!document.getElementById(hash)) return;
-  document.querySelectorAll(".halaman").forEach(h => h.classList.toggle("aktif", h.id === hash));
+  const target = document.getElementById(hash);
+  if (!target) return;
+  const slide = hash === "profil" ? "beranda" : hash;
+  document.querySelectorAll(".halaman").forEach(h => h.classList.toggle("aktif", h.id === slide));
   document.querySelectorAll(".navbar nav a").forEach(a =>
     a.classList.toggle("menu-aktif", a.getAttribute("href") === "#" + hash));
-  window.scrollTo(0, 0);
+  if (hash === "profil") {
+    // tunggu sebentar supaya slide Beranda sudah tampil, baru gulir ke Profil
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
+
+// Klik "Profil" saat alamat sudah #profil (hashchange tidak jalan): tetap gulir ke Profil
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href="#profil"]');
+  if (a && location.hash === "#profil" && document.querySelector(".halaman")) {
+    e.preventDefault();
+    bukaHalaman();
+  }
+});
 
 // ===== Jalankan =====
 pasangKerangka();
+gabungProfil();
 pasangStatistik();
 muatTerbaru().catch(e => tampilkanError("daftar-terbaru", e));
 muatDaftar().catch(e => tampilkanError("daftar-semua", e));
