@@ -550,12 +550,14 @@ async function muatDetail() {
 }
 
 // ===== index.html: pindah "slide" Beranda / Pengurus; Profil ikut di slide Beranda =====
-// Bagian #profil dipindahkan ke bawah isi Beranda, jadi klik "Profil" menggulir ke situ tanpa pindah slide
+// Bagian #profil dipindahkan ke Beranda (di atas Artikel Terbaru), jadi klik "Profil" menggulir ke situ tanpa pindah slide
 function gabungProfil() {
   const b = document.getElementById("beranda"), p = document.getElementById("profil");
   if (!b || !p || b.contains(p)) return;
   p.classList.remove("halaman", "aktif");
-  b.appendChild(p);
+  const terbaru = document.getElementById("terbaru");
+  if (terbaru && terbaru.parentNode === b) b.insertBefore(p, terbaru);
+  else b.appendChild(p);
 }
 
 function bukaHalaman() {
