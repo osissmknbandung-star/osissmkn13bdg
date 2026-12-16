@@ -28,6 +28,27 @@
     ]
   },
   {
+    "id": "STARLASS",
+    "judul": "STARLASS",
+    "kategori": "Acara",
+    "tanggal": "2026-7-3",
+    "penulis": "OSIS sekbid 9",
+    "gambar": "img/artikel/starlass1.jpg",
+    "ringkasan": "OSIS SMKN 13 Bandung mengadakan buka puasa bersama dengan purnabakti",
+    "tag": ["bukber", "indonesia maju", "starlass26"],
+    "populer": true,
+    "galeri": [
+      "img/artikel/starlass2.jpg"
+    ],
+    "isi": [
+      "STARLASS merupakan kegiatan yang diselenggarakan oleh OSIS SMKN 13 Bandung sebagai wadah untuk mempererat tali silaturahmi antara pengurus OSIS dan para alumni. Kegiatan ini menjadi salah satu bentuk kebersamaan di bulan suci Ramadan, sekaligus kesempatan untuk menjalin kembali hubungan dengan alumni yang pernah menjadi bagian dari organisasi OSIS SMKN 13 Bandung.",
+      "Melalui kegiatan ini, para pengurus OSIS dan alumni dapat berkumpul, berbagi cerita, serta bertukar pengalaman dalam suasana hangat dan penuh keakraban. Rangkaian acara diisi dengan kegiatan kebersamaan dan buka puasa bersama yang menjadi momen utama untuk mempererat hubungan antargenerasi. Selain itu, pengalaman dan cerita dari para alumni diharapkan dapat memberikan motivasi serta wawasan baru bagi pengurus OSIS yang masih aktif.",
+       { "foto": "img/artikel/starlass3.jpg", "keterangan": "OSIS SMKN 13 Bandung Buka bersama dengan osis purna" },
+      "Tidak hanya menjadi ajang silaturahmi, STARLASS juga memberikan kesempatan bagi para pengurus OSIS untuk mengenal lebih dekat perjalanan organisasi dari sudut pandang para alumni. Berbagai pengalaman, kenangan, dan cerita selama menjalankan kepengurusan menjadi hal berharga yang dapat dibagikan kepada generasi penerus OSIS.",
+      "Dengan terselenggaranya STARLASS, OSIS SMKN 13 Bandung berharap hubungan silaturahmi antara pengurus aktif dan alumni dapat terus terjaga dengan baik. Kegiatan ini bukan hanya menjadi ajang berkumpul dan berbuka puasa, tetapi juga menjadi bentuk apresiasi terhadap hubungan kekeluargaan yang telah terbangun dalam organisasi. Semangat kebersamaan tersebut diharapkan dapat terus menjadi bagian dari perjalanan OSIS SMKN 13 Bandung."
+    ]
+  },
+  {
     "id": "Civic Charity",
     "judul": "Civic Charity",
     "kategori": "Acara",
