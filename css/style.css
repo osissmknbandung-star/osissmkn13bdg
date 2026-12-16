@@ -143,6 +143,8 @@ img { max-width: 100%; display: block; }
 .panel-setel small { color: var(--redup); }
 
 /* Galeri foto dalam artikel & tombol muat lebih banyak */
+.catatan-komentar { color: var(--redup); font-size: 13px; margin: 0 0 14px; }
+#cusdis_thread { margin-bottom: 28px; }
 .galeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .galeri img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #222; }
 .galeri a:hover img { opacity: .85; }
@@ -176,6 +178,7 @@ img { max-width: 100%; display: block; }
 .halaman { display: none; }
 .halaman.aktif { display: block; animation: geser .4s ease; }
 .halaman:not(#beranda) { min-height: 65vh; }
+#profil { scroll-margin-top: 10px; }
 @keyframes geser { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .halaman.aktif { animation: none; } }
 
